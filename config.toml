@@ -1,0 +1,156 @@
+# =====================================================================
+#  PS5 Pro stock checker - settings
+#  Lines starting with # are notes and are ignored by the program.
+#  After changing anything, stop the checker (Ctrl+C) and start it again.
+# =====================================================================
+
+[notify]
+# Your private ntfy "topic" - think of it as a private radio channel.
+# In the ntfy app on your phone, subscribe to exactly this name.
+# Anyone who knows the name could read or send messages on it, so keep it
+# long and random. This one was generated randomly for you.
+ntfy_topic = "ps5pro-y2akb1ujdsu28p"
+ntfy_server = "https://ntfy.sh"
+
+# Also beep on the computer when something comes into stock (Windows).
+desktop_beep = true
+
+# Send a "still running" summary once a day at this hour (24-hour clock,
+# your computer's time). If it doesn't arrive, the checker has stopped
+# (computer asleep, closed window...). Use -1 to switch it off.
+daily_heartbeat_hour = 9
+
+# Only send the loud alert if the price is at or below this, in euro.
+# Above it you get a quieter "in stock but over your limit" message.
+# 0 means any price. (Sony's Irish list price is about 899.99.)
+max_price_eur = 0
+
+[check]
+# Minutes between rounds of checks. 3 is a sensible balance. Going much
+# lower risks the shops treating you as a bot and blocking your connection.
+interval_minutes = 3
+
+# Warn you if a shop can't be checked this many rounds in a row
+# (10 rounds x 3 minutes = about 30 minutes).
+failure_alert_after = 10
+
+
+# =====================================================================
+#  Shops to watch. Copy a whole [[retailer]] block to add another.
+#
+#  name               label used in notifications
+#  url                the product page link
+#  enabled            true = check it, false = skip it
+#  in_stock_text      wording on the page that means IN stock
+#  out_of_stock_text  wording on the page that means OUT of stock
+#
+#  The wording lists are "regular expressions" (search patterns) and
+#  ignore capital letters. Put each one in single quotes. Useful symbols:
+#    \s+   one or more spaces       \d+   a number
+#    .*    anything in between      |     "or"
+#
+#  You usually don't need wording at all: the checker first reads the
+#  hidden product data most shops include for Google (it states
+#  "InStock" / "OutOfStock" directly). Wording is only the backup.
+#  Common phrases like "Out of stock" and "Sold out" are always checked.
+#
+#  Optional extras (used for Amazon below):
+#  sold_by_text        only count it as in stock if this wording is on the
+#                      page too, e.g. "Sold by Amazon" (ignores marketplace sellers)
+#  max_price_eur       price limit for this shop only (overrides the one above)
+#  check_every_rounds  2 = check this shop every 2nd round only
+#  expect_in_url       the product code that must stay in the link
+#  price_regex         where to find the price, if the shop hides it
+# =====================================================================
+
+[[retailer]]
+name = "Smyths Toys"
+url = "https://www.smythstoys.com/ie/en-ie/gaming-and-tech/playstation-gaming/playstation-5/playstation-5-consoles/playstation-5-pro-console-digital-edition-slim/p/244166"
+enabled = true
+in_stock_text = []
+out_of_stock_text = []
+
+[[retailer]]
+name = "Currys"
+url = "https://www.currys.ie/products/sony-playstation-5-pro-10272138.html"
+enabled = true
+in_stock_text = []
+# Out of stock only when BOTH home delivery and store collection are unavailable
+out_of_stock_text = ['Delivery unavailable.*Collection unavailable|Collection unavailable.*Delivery unavailable']
+
+[[retailer]]
+name = "Currys (with disc drive bundle)"
+url = "https://www.currys.ie/products/sony-playstation-5-pro-and-disc-drive-for-ps5-digital-edition-consoles-white-bundle-10273339.html"
+enabled = true
+in_stock_text = []
+out_of_stock_text = ['Delivery unavailable.*Collection unavailable|Collection unavailable.*Delivery unavailable']
+
+[[retailer]]
+name = "Currys (Spider-Man 2 + disc drive bundle)"
+url = "https://www.currys.ie/products/sony-playstation-5-pro-ps5-marvels-spiderman-2-and-disc-drive-bundle-10307467.html"
+enabled = false
+in_stock_text = []
+out_of_stock_text = ['Delivery unavailable.*Collection unavailable|Collection unavailable.*Delivery unavailable']
+
+[[retailer]]
+name = "Power City"
+url = "https://www.powercity.ie/product/9024408"
+enabled = true
+in_stock_text = ['Stock\s+[1-9]\d*\s+pcs\s+available', 'Home Delivery\s*:\s*[1-9]\d*\s+Units']
+out_of_stock_text = ['Product Not Available']
+
+[[retailer]]
+name = "Expert Electrical"
+url = "https://www.expert.ie/9595779"
+enabled = true
+in_stock_text = []
+out_of_stock_text = []
+
+# Very Ireland. Note: Very's page shows "Add to basket" even when it's out of
+# stock, so the checker goes by Very's hidden "product:availability" tag instead.
+[[retailer]]
+name = "Very"
+url = "https://www.very.ie/playstation-playstationreg5-pro-console-2tb/1601230869.prd"
+enabled = true
+in_stock_text = []
+out_of_stock_text = []
+
+# ---- Amazon.ie --------------------------------------------------------
+# Only counts as IN STOCK when Amazon ITSELF is the seller, at up to
+# max_price_eur. Marketplace sellers (currently asking EUR 1,487-1,999)
+# are ignored. Amazon is checked every 2nd round (about every 6 minutes)
+# because it shows robot checks to anything that visits too often.
+# A back-order from Amazon ("Order now and we'll deliver when available")
+# counts as in stock, because it locks in a unit at the normal price.
+[[retailer]]
+name = "Amazon.ie"
+url = "https://www.amazon.ie/Playstation-CFI-7021-PlayStation-Pro/dp/B0DJH2NS6R"
+enabled = true
+expect_in_url = "B0DJH2NS6R"
+check_every_rounds = 2
+max_price_eur = 950
+sold_by_text = ['Sold by\s*:?\s*Amazon']
+in_stock_text = ['(?<!back )(?<!be )\bIn stock\b', 'Only \d+ left in stock', 'Pre-order now', 'Order now and we.ll deliver when available']
+out_of_stock_text = ['Currently unavailable', 'No featured offers available', 'See All Buying Options']
+price_regex = 'class="a-offscreen">\s*(€\s*[\d.,]+|[\d.,]+\s*€)\s*<'
+
+# Amazon's other big PS5 Pro listing (the one marketplace sellers use most)
+[[retailer]]
+name = "Amazon.ie (2nd listing)"
+url = "https://www.amazon.ie/PlayStation-DualSense-Wireless-Controller-Color/dp/B0DHSV68YZ"
+enabled = true
+expect_in_url = "B0DHSV68YZ"
+check_every_rounds = 2
+max_price_eur = 950
+sold_by_text = ['Sold by\s*:?\s*Amazon']
+in_stock_text = ['(?<!back )(?<!be )\bIn stock\b', 'Only \d+ left in stock', 'Pre-order now', 'Order now and we.ll deliver when available']
+out_of_stock_text = ['Currently unavailable', 'No featured offers available', 'See All Buying Options']
+price_regex = 'class="a-offscreen">\s*(€\s*[\d.,]+|[\d.,]+\s*€)\s*<'
+
+# ---- Template: paste a product link into url and set enabled = true ----
+[[retailer]]
+name = "Harvey Norman"
+url = ""
+enabled = false
+in_stock_text = []
+out_of_stock_text = []
