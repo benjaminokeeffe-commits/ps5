@@ -1,0 +1,56 @@
+name: PS5 Pro stock check
+
+on:
+  schedule:
+    - cron: "3-58/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Test mode: check every shop and send a test notification"
+        type: boolean
+        default: true
+
+concurrency:
+  group: ps5-check
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      TEST_MODE: ${{ inputs.test }}
+      TZ: Europe/Dublin
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install helper
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet -r requirements.txt
+
+      - name: Load last known shop status
+        uses: actions/cache/restore@v5
+        with:
+          path: state.json
+          key: ps5-state-${{ github.run_id }}
+          restore-keys: ps5-state-
+
+      - name: Check shops
+        run: |
+          if [ "$TEST_MODE" = "true" ]; then
+            .venv/bin/python ps5_checker.py --test
+          else
+            .venv/bin/python ps5_checker.py --once
+          fi
+
+      - name: Save shop status
+        if: always() && hashFiles('state.json') != ''
+        uses: actions/cache/save@v5
+        with:
+          path: state.json
+          key: ps5-state-${{ github.run_id }}-${{ github.run_attempt }}
